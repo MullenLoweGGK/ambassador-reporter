@@ -1,28 +1,28 @@
-# Ambassador EMV Calculator
+# Ambassador Reporter
 
-Web aplikácia na výpočet **Earned Media Value (EMV)** z Instagram Insights screenshotov ambasádorských výstupov. Metriky sú automaticky vyčítané z obrázkov pomocou OCR alebo OpenAI Vision a EMV sa vypočíta na základe nastaviteľných hodnôt CPI a CPV.
-
----
-
-## Obsah
-
-- [Požiadavky](#požiadavky)
-- [Inštalácia](#inštalácia)
-- [Spustenie aplikácie](#spustenie-aplikácie)
-- [Pripojenie LLM (OpenAI Vision)](#pripojenie-llm-openai-vision)
-- [Ako používať aplikáciu](#ako-používať-aplikáciu)
-- [Build a nasadenie](#build-a-nasadenie)
-- [Tech stack](#tech-stack)
+A web application for calculating **Earned Media Value (EMV)** from Instagram Insights screenshots of ambassador outputs. Metrics are automatically extracted from images using OCR or OpenAI Vision, and EMV is calculated based on configurable CPI and CPV values.
 
 ---
 
-## Požiadavky
+## Table of Contents
 
-- **Node.js** verzia 18.17 alebo novšia ([stiahnutie](https://nodejs.org))
-- **npm** verzia 9 alebo novšia (súčasť Node.js inštalácie)
-- Voliteľné: **OpenAI API kľúč** pre výrazne presnejšiu extrakciu metrík
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Running the App](#running-the-app)
+- [Connecting OpenAI Vision](#connecting-openai-vision)
+- [How to Use](#how-to-use)
+- [Build & Deployment](#build--deployment)
+- [Tech Stack](#tech-stack)
 
-Verziu Node.js overíte príkazom:
+---
+
+## Requirements
+
+- **Node.js** version 18.17 or higher ([download](https://nodejs.org))
+- **npm** version 9 or higher (included with Node.js)
+- Optional: **OpenAI API key** for significantly more accurate metric extraction
+
+Verify your Node.js version:
 
 ```bash
 node -v
@@ -30,31 +30,31 @@ node -v
 
 ---
 
-## Inštalácia
+## Installation
 
 ```bash
-# 1. Prejdite do priečinka projektu
-cd "ambassador-EMV calculator"
+# 1. Navigate to the project folder
+cd ambassador-reporter
 
-# 2. Nainštalujte závislosti
+# 2. Install dependencies (also sets up local Tesseract OCR assets automatically)
 npm install
 ```
 
 ---
 
-## Spustenie aplikácie
+## Running the App
 
-### Vývojový režim (odporúčané pre používanie)
+### Development mode (recommended)
 
 ```bash
 npm run dev
 ```
 
-Aplikácia bude dostupná na **[http://localhost:3000](http://localhost:3000)**.
+The app will be available at **[http://localhost:3000](http://localhost:3000)**.
 
-Vývojový server automaticky načíta zmeny bez reštartu.
+The dev server hot-reloads on file changes without a restart.
 
-### Produkčný build
+### Production build
 
 ```bash
 npm run build
@@ -63,149 +63,149 @@ npm run start
 
 ---
 
-## Pripojenie LLM (OpenAI Vision)
+## Connecting OpenAI Vision
 
-Aplikácia podporuje dva OCR providery. Automaticky prepína na základe prítomnosti API kľúča:
+The app supports two OCR providers and switches automatically based on the presence of an API key:
 
-| Provider | Presnosť | Nastavenie |
+| Provider | Accuracy | Setup |
 |---|---|---|
-| **Tesseract** (default) | Dobrá pre čisté screenshoty | Žiadne — funguje ihneď |
-| **OpenAI GPT-4o Vision** | Výrazne vyššia, odporúčané | Vyžaduje API kľúč |
+| **Tesseract** (default) | Good for clean screenshots | None — works out of the box |
+| **OpenAI GPT-4o Vision** | Significantly higher, recommended | Requires API key |
 
-### Ako nastaviť OpenAI Vision
+### How to set up OpenAI Vision
 
-**1. Vytvorte súbor `.env.local`** v koreňovom priečinku projektu:
+**1. Create a `.env.local` file** in the project root:
 
 ```bash
 cp .env.local.example .env.local
 ```
 
-**2. Otvorte `.env.local`** a vložte váš OpenAI API kľúč:
+**2. Open `.env.local`** and paste your OpenAI API key:
 
 ```env
 OPENAI_API_KEY=sk-proj-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```
 
-**3. Získajte API kľúč** (ak ho ešte nemáte):
-- Prihláste sa na [platform.openai.com](https://platform.openai.com)
-- Prejdite na **API keys** → **Create new secret key**
-- Skopírujte kľúč (zobrazí sa len raz)
-- Uistite sa, že váš účet má kredit — každý obrázok spotrebuje niekoľko centov z GPT-4o Vision
+**3. Get an API key** (if you don't have one yet):
+- Sign in at [platform.openai.com](https://platform.openai.com)
+- Go to **API keys** → **Create new secret key**
+- Copy the key (shown only once)
+- Make sure your account has credits — each image consumes a few cents via GPT-4o Vision
 
-**4. Reštartujte dev server** — aplikácia automaticky detekuje kľúč a prepne na OpenAI Vision:
+**4. Restart the dev server** — the app will automatically detect the key and switch to OpenAI Vision:
 
 ```bash
-# Zastavte server (Ctrl+C) a spustite znova
+# Stop the server (Ctrl+C) and start again
 npm run dev
 ```
 
-> **Poznámka:** Súbor `.env.local` je gitignorovaný a nikdy sa necommituje. Nikdy nezdieľajte váš API kľúč.
+> **Note:** The `.env.local` file is gitignored and never committed. Never share your API key.
 
-### Overenie aktívneho providera
+### Verifying the active provider
 
-Po nahraní a spracovaní screenshotov konzola servera zobrazí:
-
-```
-# S OpenAI kľúčom:
-provider: "openai"
-
-# Bez kľúča (Tesseract):
-provider: "tesseract"
-```
+The active OCR provider badge is displayed directly in the app's loading overlay when processing screenshots.
 
 ---
 
-## Ako používať aplikáciu
+## How to Use
 
-### Krok 1 — Nahratie screenshotov
+### Step 1 — Upload screenshots
 
-- Pretiahnite screenshoty do upload zóny alebo kliknite pre výber súborov
-- Podporované formáty: PNG, JPG, WEBP
-- Môžete nahrať viacero screenshotov naraz
+- Drag and drop screenshots into the upload zone or click to select files
+- Supported formats: PNG, JPG, WEBP
+- Multiple screenshots can be uploaded at once
 
-### Krok 2 — Vytvorenie výstupu
+### Step 2 — Create an output
 
-- V mriežke screenshotov kliknite na tie, ktoré patria k jednému Instagram výstupu (napr. jeden reel dokumentovaný 2–3 screenshotmi)
-- Kliknite **Vytvoriť output**
-- Vyberte typ obsahu: **Reel / Story / Static Post / Video Post**
-- Voliteľne pomenujte výstup (napr. „Lenka Reel 1")
-- Aplikácia spustí OCR/Vision extrakciu a automaticky vyplní metriky
+- In the screenshot grid, select the screenshots belonging to one Instagram output (e.g. one reel documented with 2–3 screenshots)
+- Click **Vytvoriť output**
+- Enter the **ambassador name** (required)
+- Choose the content type: **Reel / Story / Static Post / Video Post**
+- Optionally name the output (e.g. "Lenka Reel 1")
+- Toggle between **merged** (single output) or **individual** (one output per screenshot) mode
+- The app will run OCR/Vision extraction and automatically fill in the metrics
 
-> Ak sú rovnaké polia na viacerých screenshotoch s rôznymi hodnotami, zobrazí sa **Conflict** — vyberte správnu hodnotu.
+> If the same field appears on multiple screenshots with different values, a **Conflict** is shown — select the correct value.
 
-### Krok 3 — Kontrola a úprava metrík
+### Step 3 — Review and edit metrics
 
-Pre každý výstup môžete ručne upraviť:
-- **Impressions** (zobrazenia)
-- **Accounts Reached** (oslovené účty)
-- **Interactions Total** (celkové interakcie)
-- Pre reel/post aj jednotlivé komponenty: Likes, Comments, Saves, Reposts, Shares
+For each output you can manually adjust:
+- **Impressions**
+- **Accounts Reached**
+- **Interactions Total**
+- For reels/posts: individual components — Likes, Comments, Saves, Reposts, Shares
 
-Každé pole zobrazuje **confidence badge** (High / Med / Low). Polia s upozorneniami (napr. accounts_reached > impressions) sú označené ako **Needs Review**.
+Each field displays a **confidence badge** (High / Med / Low). Fields with warnings (e.g. accounts_reached > impressions) are marked as **Needs Review**.
 
-### Krok 4 — Nastavenie CPI a CPV
+For story outputs, if Reach is not extracted, it is automatically estimated using the formula `Reach = Impressions × 0.82`.
 
-Pomocou sliderov alebo textboxov nastavte:
-- **CPI** (Cost per Interaction) — predvolená hodnota: `1,06 €`, rozsah: 0–10 €
-- **CPV** (Cost per View/Impression) — predvolená hodnota: `0,02 €`, rozsah: 0–1 €
+### Step 4 — Set CPI and CPV
 
-Slider a textbox sú synchronizované obojsmerne.
+Use sliders or text inputs to configure:
+- **CPI** (Cost per Interaction) — default: `1.06 €`, range: 0–10 €
+- **CPV** (Cost per View/Impression) — default: `0.02 €`, range: 0–1 €
 
-### Krok 5 — Výpočet EMV
+Sliders and text inputs are two-way synchronized.
 
-Kliknite **Vypočítať EMV pre všetky výstupy**.
+### Step 5 — Calculate EMV
 
-Zobrazí sa dashboard s:
-- **Celkové EMV** = EMVIM + EMVIN
+Click **Vypočítať EMV pre všetky výstupy**.
+
+A dashboard appears with:
+- **Total EMV** = EMVIM + EMVIN
 - **EMVIM** = Impressions × CPV
 - **EMVIN** = Interactions × CPI
-- Rozpad po jednotlivých výstupoch
+- Breakdown per individual output
 
-### Krok 6 — Export
+### Step 6 — Summary table
 
-V hlavičke aplikácie kliknite:
-- **XLSX** — primárny export (odporúčaný, otvárateľný v Exceli)
-- **CSV** — sekundárny export
+Click **Tabuľka** in the header to generate a pivot table grouped by ambassador and content type. Individual columns and the full table can be copied to clipboard for pasting into spreadsheets.
 
-Každý riadok = 1 výstup. Stĺpce zahŕňajú všetky metriky, CPI, CPV, EMV hodnoty, confidence skóre, sanity flags a informáciu o konfliktoch.
+### Step 7 — Export
+
+In the app header, click:
+- **XLSX** — primary export (recommended, opens in Excel)
+- **CSV** — secondary export
+
+Each row = 1 output. Columns include all metrics, CPI, CPV, EMV values, confidence scores, sanity flags, and conflict info.
 
 ### Undo
 
-Tlačidlo **Undo** v hlavičke vráti posledne vymazaný výstup aj s jeho screenshotmi späť medzi nepriradené.
+The **Undo** button in the header restores the last deleted output along with its screenshots.
 
 ---
 
-## Build a nasadenie
+## Build & Deployment
 
-### Vercel (odporúčané)
+### Vercel (recommended)
 
-1. Pushujte projekt na GitHub
-2. Prepojte repozitár s [vercel.com](https://vercel.com)
-3. V nastaveniach projektu na Vercel pridajte environment variable:
+1. Push the project to GitHub
+2. Connect the repository at [vercel.com](https://vercel.com)
+3. In the Vercel project settings, add the environment variable:
    ```
    OPENAI_API_KEY = sk-proj-...
    ```
-4. Vercel automaticky nasadí aplikáciu
+4. Vercel will automatically deploy the app
 
-### Iný Node.js server
+### Other Node.js server
 
 ```bash
 npm run build
 npm run start
-# Server beží na http://localhost:3000
+# Server runs at http://localhost:3000
 ```
 
 ---
 
-## Tech stack
+## Tech Stack
 
-| Vrstva | Technológia |
+| Layer | Technology |
 |---|---|
 | Framework | Next.js 16 (App Router) |
-| Jazyk | TypeScript |
-| Štýly | Tailwind CSS v4 |
+| Language | TypeScript |
+| Styles | Tailwind CSS v4 |
 | State management | Zustand + localStorage |
-| OCR Provider A | Tesseract.js (lokálny, EN + SK) |
+| OCR Provider A | Tesseract.js (local, EN + SK) |
 | OCR Provider B | OpenAI GPT-4o Vision |
 | Export | SheetJS (XLSX + CSV) |
 | Deployment | Vercel |
